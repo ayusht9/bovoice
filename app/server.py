@@ -221,3 +221,19 @@ async def ws_endpoint(ws: WebSocket):
         pass
     except Exception as e:
         await send("error", text=str(e)[:300])
+
+
+@app.get("/diag")
+async def diag():
+    """Checks Gemini access from this server (reveals nothing about the key)."""
+    out = {"key_set": bool(os.getenv("GEMINI_API_KEY"))}
+    try:
+        out["live_models"] = [m.name for m in client.models.list() if "live" in m.name]
+    except Exception as e:
+        out["list_error"] = str(e)[:300]
+    try:
+        r = await client.aio.models.generate_content(model="gemini-3.5-flash", contents="say ok")
+        out["generate"] = (r.text or "")[:20]
+    except Exception as e:
+        out["generate_error"] = str(e)[:300]
+    return out
