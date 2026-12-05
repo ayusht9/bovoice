@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BoVoice — Booking over Voice</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-aura" aria-hidden="true"></div>
+
+<nav class="topbar">
+  <a class="brand" href="/">
+    <img src="/static/logo.svg" alt="" width="34" height="34">
+    <span class="word"><b>Bo</b>Voice</span>
+    <span class="badge" data-i18n="tagline">Booking over Voice</span>
+  </a>
+  <div class="nav-right">
+    <button class="pill noise-pill" id="noiseBtn" title="Mix clinic background noise into the mic to test noise robustness">
+      <svg viewBox="0 0 24 24"><path d="M3 10v4h2v-4H3Zm4-3v10h2V7H7Zm4-4v18h2V3h-2Zm4 5v8h2V8h-2Zm4 2v4h2v-4h-2Z"/></svg><span data-i18n="noiseTest">Noise test</span>
+    </button>
+    <span class="pill" id="connPill" data-i18n="offline">Offline</span>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button data-lang="en" class="on">EN</button><button data-lang="hi">हिं</button>
+    </div>
+  </div>
+</nav>
+
+<div class="app">
+  <!-- ================= iPHONE ================= -->
+  <section class="stage">
+    <div class="iphone" id="iphone">
+      <span class="btn-side action"></span><span class="btn-side vol-up"></span><span class="btn-side vol-down"></span><span class="btn-side power"></span>
+      <div class="bezel">
+        <div class="phone" id="phone" data-state="idle">
+          <div class="status-bar">
+            <span id="clock">9:41</span>
+            <span class="island"></span>
+            <span class="sb-icons">
+              <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0L8 11.5Zm-4.2-4.3L2.3 5.7a8 8 0 0 1 11.4 0l-1.5 1.5a5.9 5.9 0 0 0-8.4 0ZM.7 4.1-.1 3.3a11 11 0 0 1 16.2 0l-.8.8-.7.7a9.8 9.8 0 0 0-13.2 0Z"/></svg>
+              <span class="battery"><span></span></span>
+            </span>
+          </div>
+
+          <div class="call-head">
+            <div class="avatar"><img src="/static/logo.svg" alt=""></div>
+            <div class="who" data-i18n="clinic">Sanjeevani Clinic</div>
+            <div class="sub" id="callSub" data-i18n="callSub">BoVoice receptionist</div>
+            <div class="timer" id="timer"></div>
+          </div>
+
+          <div class="orb-wrap">
+            <div class="orb-glow" id="orbGlow"></div>
+            <div class="orb" id="orb">
+              <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+              <div class="sheen"></div>
+            </div>
+            <div class="hold-badge" id="holdBadge" hidden>
+              <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+            </div>
+          </div>
+          <div class="state-label" id="stateLabel" data-i18n="tap">Tap the green button to call</div>
+          <div class="captions" id="captions" aria-live="polite"></div>
+
+          <div class="keys">
+            <button class="key" id="muteBtn" disabled>
+              <span class="kc"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></span>
+              <span class="kl" data-i18n="mute">mute</span>
+            </button>
+            <button class="key" id="holdBtn" disabled>
+              <span class="kc"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></span>
+              <span class="kl" data-i18n="hold">hold</span>
+            </button>
+            <button class="key rec" id="recBtn" disabled>
+              <span class="kc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></span>
+              <span class="kl" data-i18n="record">record</span>
+            </button>
+          </div>
+          <button class="call-btn" id="callBtn" aria-label="Call">
+            <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z"/></svg>
+          </button>
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </div>
+    <p class="tip" data-i18n="tip">Use headphones for the best experience. You can interrupt anytime.</p>
+  </section>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="dash">
+    <header class="dash-head">
+      <h1 data-i18n="opsTitle">Live operations</h1>
+      <p data-i18n="opsSub">Every word, decision and action of the agent, in real time.</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span data-i18n="respTime">Response time</span><b id="latLast">—</b><small id="latMed" data-i18n="median0">median —</small></div>
+      <div class="stat"><span data-i18n="language">Language</span><b id="lang" class="cap">—</b><small data-i18n="autoDetected">auto-detected</small></div>
+      <div class="stat"><span data-i18n="mood">Caller mood</span><b id="mood" class="cap">—</b><small data-i18n="liveSentiment">live sentiment</small></div>
+      <div class="stat"><span data-i18n="intent">Intent</span><b id="intent" class="small">—</b><small data-i18n="whatTheyWant">what they want</small></div>
+    </div>
+
+    <div class="desk" id="desk" hidden>
+      <div class="desk-top">
+        <div class="desk-icon">!</div>
+        <div><b id="deskTitle"></b><p id="deskText"></p></div>
+      </div>
+      <form id="recForm" class="relay">
+        <input id="recIn" data-i18n-ph="relayPh" autocomplete="off">
+        <button data-i18n="relay">Relay</button>
+      </form>
+      <div class="quick" id="quick"></div>
+      <button class="link" id="deskDone" data-i18n="resolved">Mark resolved</button>
+    </div>
+
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="activity" data-i18n="tabActivity">Activity</button>
+        <button class="tab" data-tab="convo" data-i18n="tabConvo">Conversation</button>
+        <button class="tab" data-tab="bookings"><span data-i18n="tabBookings">Bookings</span> <span class="count" id="bkCount">0</span></button>
+        <button class="tab" data-tab="services"><span data-i18n="tabServices">Services</span> <span class="count" id="svcCount">0</span></button>
+      </div>
+      <div class="pane" id="pane-activity"><div class="feed" id="feed"><p class="empty" data-i18n="emptyFeed">Agent actions will appear here during the call.</p></div></div>
+      <div class="pane" id="pane-convo" hidden>
+        <div class="convo" id="convo"><p class="empty" data-i18n="emptyConvo">The transcript appears here.</p></div>
+        <form id="textForm" class="relay"><input id="textIn" data-i18n-ph="typeMsg" autocomplete="off"><button data-i18n="send">Send</button></form>
+      </div>
+      <div class="pane" id="pane-bookings" hidden>
+        <div class="bookings" id="bookings"></div>
+        <button class="link" id="resetBtn" data-i18n="reset">Reset demo data</button>
+      </div>
+      <div class="pane" id="pane-services" hidden>
+        <div class="svc-grid" id="svcGrid"></div>
+        <div class="svc-detail" id="svcDetail" hidden></div>
+      </div>
+    </div>
+    <footer class="foot"><img src="/static/logo.svg" alt="" width="16" height="16"> <span><b>Bo</b>oking over <b>Voice</b> · Powered by Gemini Live</span></footer>
+  </section>
+</div>
+<script src="/static/art.js"></script>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+<script>if (/[?&]demo/.test(location.search)) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/static/demo.css"; document.head.append(l); const s = document.createElement("script"); s.src = "/static/demo.js"; document.body.append(s); }</script>
+</body>
+</html>

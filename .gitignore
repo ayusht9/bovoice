@@ -1,0 +1,18 @@
+.env
+__pycache__/
+*.db
+.venv/
+scripts/demo/frames/
+scripts/demo/frames_preview/
+scripts/demo/out/
+*.pptx
+
+# not part of the app
+challenges/
+demo/
+scripts/demo/
+static/demo/
+static/demo.js
+static/demo.css
+*.mp4
+*.wav
