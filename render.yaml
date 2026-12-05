@@ -3,6 +3,7 @@ services:
     name: bovoice
     runtime: docker
     plan: free
+    region: singapore
     envVars:
       - key: GEMINI_API_KEY
         sync: false
