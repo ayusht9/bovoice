@@ -1,3 +1,4 @@
+import contextlib
 """FastAPI server: browser <-> Gemini Live bridge, tool execution, dashboard events, receptionist hand-off."""
 import asyncio
 import json
@@ -18,6 +19,7 @@ from . import tools
 load_dotenv(Path(__file__).parent.parent / ".env")
 MODEL = os.getenv("LIVE_MODEL", "gemini-3.8-live")
 VOICE = os.getenv("LIVE_VOICE", "Kore")
+FALLBACK_MODELS = ["gemini-4-live", "gemini-3.1-flash-live-preview"]
 STATIC = Path(__file__).parent.parent / "static"
 
 if os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() == "true":
@@ -129,8 +131,18 @@ async def ws_endpoint(ws: WebSocket):
             pass
 
     try:
-        async with client.aio.live.connect(model=MODEL, config=cfg) as session:
-            await send("status", text=f"connected to {MODEL}")
+        async with contextlib.AsyncExitStack() as stack:
+            session, errors = None, []
+            for m in dict.fromkeys([MODEL] + FALLBACK_MODELS):
+                try:
+                    session = await stack.enter_async_context(client.aio.live.connect(model=m, config=cfg))
+                    break
+                except Exception as e:
+                    errors.append(f"{m}: {e}")
+                    print("live connect failed", m, e)
+            if session is None:
+                raise RuntimeError("no live model reachable: " + " | ".join(errors))
+            await send("status", text=f"connected to {m}")
             # kick off the greeting
             pref = "Hindi" if ws.query_params.get("lang") == "hi" else "English"
             await session.send_client_content(
