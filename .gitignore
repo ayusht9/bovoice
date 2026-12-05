@@ -16,3 +16,5 @@ static/demo.js
 static/demo.css
 *.mp4
 *.wav
+*.pdf
+Doomsday_*

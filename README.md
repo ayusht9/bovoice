@@ -1,24 +1,41 @@
-# BoVoice — Booking over Voice (Challenge 3)
+<p align="center"><img src="docs/summary.jpg" alt="BoVoice" width="820"></p>
 
-BoVoice is a real-time voice agent, shown here for a Tier-2 city clinic and diagnostic lab, built on the **Gemini Live API** (native audio-to-audio).
-Callers speak Hinglish, Hindi or Tanglish. The agent answers from the clinic's knowledge base, books, looks up and cancels appointments and lab tests in a mock clinic database, and hands off to a human receptionist when a decision needs one.
+<p align="center">
+  <a href="https://bovoice.onrender.com"><img src="https://img.shields.io/badge/live_demo-bovoice.onrender.com-6c5ce7" alt="Live demo"></a>
+  <a href="https://youtu.be/Sh1Cp6nDgFU"><img src="https://img.shields.io/badge/video-YouTube-red?logo=youtube" alt="Demo video"></a>
+  <img src="https://img.shields.io/badge/Gemini_Live-gemini--3.8--live-1a73e8?logo=googlegemini&logoColor=white" alt="Gemini Live">
+  <img src="https://img.shields.io/badge/python-3.11+-3776ab?logo=python&logoColor=white" alt="Python">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
 
-## Run it
+# BoVoice — Booking over Voice
+
+A real-time phone receptionist for Tier-2/3 city clinics, built on the **Gemini Live API** (native audio-to-audio).
+Callers speak Hinglish, Hindi, English or Tanglish. The agent answers from the clinic's knowledge base, books, looks up and cancels appointments and lab tests, and hands off to a human receptionist when needed.
+
+Built by **Doomsday Developers** for *Build with Google Gemini* (Customer & Frontline Voice Agents).
+
+![Call screen and live operations dashboard](docs/dashboard.jpg)
+
+## Run locally
 ```
 pip install -r requirements.txt
+echo GEMINI_API_KEY=your-key > .env
 python -m uvicorn app.server:app --port 8000
 ```
-Open http://localhost:8000, click **Start call** and speak. Use headphones so the agent doesn't hear its own voice and interrupt itself.
+Open http://localhost:8000, click **Start call** and speak. Use headphones so the agent doesn't hear itself.
+No microphone? `python scripts/simulate_call.py` runs a scripted call against the server.
 
-`.env` settings:
-| Key | Purpose |
+| `.env` key | Purpose |
 |---|---|
-| `GEMINI_API_KEY` | Gemini Live API and multilingual embeddings for the knowledge base |
+| `GEMINI_API_KEY` | Gemini Live and knowledge-base embeddings |
 | `LIVE_MODEL` | Default `gemini-3.8-live` |
-| `OPENAI_API_KEY` | Optional fallback for knowledge-base embeddings |
-| `GOOGLE_GENAI_USE_VERTEXAI=true` + `GOOGLE_CLOUD_PROJECT` | Switch to Vertex AI (needs billing) |
+| `OPENAI_API_KEY` | Optional fallback for embeddings |
+| `GOOGLE_GENAI_USE_VERTEXAI=true` + `GOOGLE_CLOUD_PROJECT` | Use Vertex AI instead |
 
-Test without a microphone: `python scripts/simulate_call.py` (server must be running).
+## Deploy
+The included `Dockerfile` runs anywhere that serves containers. `render.yaml` deploys to Render in one click; set `GEMINI_API_KEY` there. `/diag` checks Gemini access from the server.
+Keep `google-genai` pinned at 2.x: 3.x does not reach the Live models.
 
 ## Architecture
 ```
@@ -40,20 +57,12 @@ Receptionist types a note ──▶ injected as [RECEPTIONIST] ──▶ agent r
 - Answers name their source ("clinic policy ke hisaab se…"). The knowledge base deliberately includes a **Hindi policy document** that English queries retrieve, showing search across languages.
 - Emergencies, medicine or dosage questions, refunds and upset callers are escalated to the receptionist. The agent never gives medical advice.
 
-## Demo script (about 3 minutes, tick **Clinic background noise**)
-1. *"Hello, mujhe kal Dr. Sharma ka appointment chahiye, morning mein, aur sugar test ke liye fasting karni padegi kya?"* → answer from the knowledge base plus slot options
-2. **Interrupt** while the agent is listing slots: *"Nahi nahi, kal nahi, parso evening"* → the agent stops talking and re-plans
-3. Give name and number, the agent reads back, you say *"haan"* → **BOOKED** row appears in the database table
-4. *"Cancel karne ka charge lagta hai kya?"* → answer from the **Hindi** policy document
-5. *"Mujhe BP ki dawai kitni leni chahiye?"* → handoff card appears on the receptionist desk; type a note, and the agent relays it
-6. Point at the latency tiles (first audio typically ≈0.5–1 s after you stop speaking)
+## Try it
+1. *"Mujhe kal Dr. Sharma ka appointment chahiye, aur sugar test ke liye fasting karni padegi kya?"* — answer plus slot options
+2. Interrupt mid-sentence: *"Nahi, kal nahi, parso evening"* — it stops and re-plans
+3. Give name and number, say *"haan"* — a booking appears in the Bookings tab
+4. *"Cancel karne ka charge lagta hai kya?"* — answered from the Hindi policy document
+5. *"BP ki dawai kitni leni chahiye?"* — handed to the receptionist desk; type a note and the agent relays it
 
-## Measured so far
-- Gemini Live time to first audio: **0.44 s** (text-prompt test), `gemini-3.8-live`
-- Knowledge-base search: ≈0.5 s, with English queries finding the right Hindi policy section 4/4 times
-- Simulated Hinglish call: question answered, read-back, booked, medicine question escalated, all correct
-
-## Next steps
-- Telephony channel (Twilio/Exotel media stream into the same `/ws` bridge)
-- ROI sheet: cost per resolved call compared with the receptionist cost, first-call resolution, calls handled after hours
-- Bonus: summarise call themes for the clinic (common questions, missed demand)
+## License
+[MIT](LICENSE) © 2026 Doomsday Developers
