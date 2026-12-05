@@ -1,0 +1,11 @@
+.env
+*.db
+.git
+__pycache__/
+challenges/
+demo/
+scripts/
+static/demo/
+*.pptx
+*.mp4
+*.wav
